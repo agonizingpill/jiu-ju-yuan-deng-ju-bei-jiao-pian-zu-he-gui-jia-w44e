@@ -1,11 +1,12 @@
         import {workspace} from '../workspace.js';
         import {el} from '../dom.js';
+        import {requisitionSection} from './requisitions.js';
 
         const page = {
   "title": "胶片盒归架与调出",
   "module": "色片收纳盒",
   "caption": "色片收纳盒",
-  "detail": "同盒色片批龄和介质一致，归架与调出记录维持可用空位。",
+  "detail": "同盒色片批龄和介质一致，归架与调出记录维持可用空位；走台前按各灯目标曲线领片。",
   "path": "/filter_boxes",
   "columns": [
     {
@@ -88,5 +89,5 @@
         export const key = "filter_boxes";
         export async function render(root, role) {
           await workspace(root, role, page);
-
+          root.append(requisitionSection(role));
         }

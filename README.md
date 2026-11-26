@@ -10,6 +10,7 @@
 - 可见波段扫描 `gel_curves`，字段为 `reel`（胶片卷）、`bands`（四波段透过率）、`rechecked`（已复测）。模型约束位于 `backend/domain/gel_curves_model.py`，规则位于 `gel_curves_service.py`。
 - 成分谱签条 `color_profiles`，字段为 `curve`（色片曲线）、`weights`（非负成分谱）、`dominant`（主成分编号）、`error_value`（重构均误）、`token`（计算凭据）。模型约束位于 `backend/domain/color_profiles_model.py`，规则位于 `color_profiles_service.py`。
 - 色片收纳盒 `filter_boxes`，字段为 `kind`（介质）、`aged`（收纳批龄）、`space`（空位）、`contents`（归架签条）。模型约束位于 `backend/domain/filter_boxes_model.py`，规则位于 `filter_boxes_service.py`。
+- 走台领片单 `gel_requisitions`，字段为 `box`（片盒）、`lamps`（各灯位目标与色差上限）、`allocation`（逐灯配片）、`total_deviation`（总偏差）、`status`（状态）。模型约束位于 `backend/domain/requisitions_model.py`，规则位于 `requisitions_service.py`，配片求解位于 `requisition_plan.py`。
 
 团队为模拟的5 人舞台器材库，负责将备用透光片归入片盒。
 
@@ -25,6 +26,16 @@
 4. 11:30 获取 NMF-24 成分谱。
 5. 13:05 新胶片盒拒收老化色片。
 6. 14:10 归入 BOX-H 后剩 1 位，下次修理调出恢复空位。
+
+### 走台领片
+
+走台前几盏灯缺备用色片，在归盒页面按各灯目标曲线领片。单片透过率取该签条成分谱的重构曲线，叠片（最多两片）取各片逐波段相乘；四波段透过率与灯位目标曲线的欧氏距离即色差。
+
+1. 每盏灯一至两片，色差不得超该灯上限；同一片不得分给两盏灯。
+2. 在配齐整场的前提下，使各灯色差之和最小。
+3. 两场同时提交领片单：片盒行锁使两场依次领片，撞用同一片时晚领的按盒里剩下的色片重配整场。
+4. 配不齐就一片也不出盒（整单拒绝，不部分出盒）。
+5. 出盒后没收到回执，用原单号重试仍返回当时那套配片，不重复出盒。
 
 ## 启动
 
@@ -54,6 +65,7 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、SQL 数据�
 | 可见波段扫描 | `/gel_curves` /gel_curves/scan-gel，/gel_curves/recheck-curve | `frontend/src/pages/gel_curves.js` |
 | 成分谱签条 | `/color_profiles` /color_profiles/decompose-gel，/color_profiles/save-components | `frontend/src/pages/color_profiles.js` |
 | 色片收纳盒 | `/filter_boxes` /filter_boxes/store-profile，/filter_boxes/pull-profile | `frontend/src/pages/filter_boxes.js` |
+| 走台领片单 | `/requisitions` /requisitions/submit，/requisitions/{code} | `frontend/src/pages/requisitions.js` |
 
 SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES modules。核心算子为 NMF。将非负透过率矩阵做两成分 NMF，报告系数和重构绝对均误。
 

@@ -18,4 +18,5 @@ def decompose_gel(conn, user, data):
 def save_components(conn, user, data):
     run=result(user,data.token); metrics=run['result']
     return insert(conn,color_profiles,code=data.code,curve=run['input']['target']['code'],
-       weights=metrics['coefficients'],dominant=metrics['dominant'],error_value=metrics['mean_error'],token=data.token)
+       weights=metrics['coefficients'],dominant=metrics['dominant'],error_value=metrics['mean_error'],
+       components=metrics.get('components'),token=data.token)

@@ -7,5 +7,6 @@ def calculate(data):
     observation=np.asarray([data['target']['bands']])
     coeff=model.transform(observation)
     approximate=coeff@model.components_
-    return {'coefficients':coeff[0].round(4).tolist(),'dominant':int(coeff.argmax())+1,
+    return {'coefficients':coeff[0].round(4).tolist(),'components':model.components_.round(6).tolist(),
+            'dominant':int(coeff.argmax())+1,
             'mean_error':round(float(np.mean(abs(approximate-observation))),5),'references':len(data['history'])}
